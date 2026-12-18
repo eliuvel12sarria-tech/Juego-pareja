@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Cuánto nos conocemos?</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a0000 50%, #2a0000 100%);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:20px; color:#fff;
+  }
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 32px 24px;
+    max-width: 540px; width:100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  h1 { font-size:1.5rem; text-align:center; margin-bottom:6px; color:#fff; }
+  .sub { text-align:center; color:#c9a0a0; font-size:0.88rem; margin-bottom:22px; }
+  .progress { height:6px; background:rgba(255,255,255,0.1); border-radius:3px; margin-bottom:22px; overflow:hidden; }
+  .progress-bar { height:100%; background:linear-gradient(90deg,#c0392b,#e74c3c,#fff); width:0%; transition:width 0.4s; border-radius:3px; }
+  .question { font-size:1.1rem; margin-bottom:16px; line-height:1.5; }
+  .badge { display:inline-block; font-size:0.68rem; padding:4px 10px; border-radius:20px; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+  .badge.intima { background:#c0392b; color:#fff; }
+  .badge.realidad { background:#fff; color:#1a0000; }
+  .badge.profunda { background:#7b1fa2; color:#fff; }
+  .badge.sorpresa { background:#f39c12; color:#1a0000; }
+  input[type="text"], textarea {
+    width:100%; padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.07); color:#fff; font-size:1rem; font-family:inherit; outline:none;
+  }
+  input:focus, textarea:focus { border-color:#e74c3c; }
+  textarea { resize:vertical; min-height:80px; }
+  .btn {
+    width:100%; padding:14px; border:none; border-radius:12px;
+    background:linear-gradient(90deg,#c0392b,#e74c3c);
+    color:#fff; font-size:1rem; font-weight:700; cursor:pointer; margin-top:16px;
+    transition:transform 0.15s, opacity 0.2s;
+  }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.secondary { background:rgba(255,255,255,0.12); }
+  .btn.whatsapp { background:linear-gradient(90deg,#25D366,#128C7E); }
+  .code-box {
+    background:rgba(0,0,0,0.4); border:1px dashed rgba(255,255,255,0.35);
+    border-radius:12px; padding:14px; font-family:monospace; font-size:0.82rem;
+    word-break:break-all; margin:12px 0; max-height:140px; overflow-y:auto;
+  }
+  .hidden { display:none; }
+  .level-card {
+    display:block; width:100%; padding:18px; margin-bottom:12px; border-radius:14px;
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18);
+    color:#fff; text-align:left; cursor:pointer; transition:all 0.2s;
+  }
+  .level-card:hover { background:rgba(231,76,60,0.25); border-color:#e74c3c; }
+  .level-title { font-size:1.05rem; font-weight:700; margin-bottom:4px; }
+  .level-desc { font-size:0.85rem; color:#c9a0a0; }
+  .meta { font-size:0.82rem; color:#c9a0a0; text-align:center; margin-bottom:14px; }
+  .item {
+    background:rgba(255,255,255,0.05); border-left:3px solid #e74c3c;
+    padding:12px 16px; border-radius:8px; margin-bottom:10px;
+  }
+  .item .q { font-size:0.9rem; color:#c9a0a0; margin-bottom:6px; }
+  .item .a { font-size:0.98rem; color:#fff; line-height:1.5; }
+  .copy-msg { text-align:center; color:#2ecc71; font-size:0.85rem; margin-top:8px; }
+
+  /* Estilo del cartel de bienvenida */
+  .welcome-box {
+    text-align:center;
+    padding: 10px 0 6px;
+  }
+  .welcome-title {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.25;
+    background: linear-gradient(90deg, #fff, #ffb3b3, #e74c3c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 14px;
+  }
+  .welcome-sub {
+    font-size: 1rem;
+    color: #e0c0c0;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .welcome-heart {
+    font-size: 2.2rem;
+    margin: 8px 0 4px;
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+
+<script>
+const BANCO = {
+  confianza: {
+    intimas: [
+      { id:'ci1', tipo:'intima', texto:'¿Qué plan nuestro repetirías siempre y por qué?' },
+      { id:'ci2', tipo:'intima', texto:'¿Qué canción te recuerda a mí y por qué?' },
+      { id:'ci3', tipo:'intima', texto:'¿Qué pequeño gesto mío te saca una sonrisa?' }
+    ],
+    realidad: [
+      { id:'cr1', tipo:'realidad', texto:'¿Qué costumbre nuestra te gusta más?' },
+      { id:'cr2', tipo:'realidad', texto:'¿Qué lugar al que fuimos juntos guardas con cariño?' },
+      { id:'cr3', tipo:'realidad', texto:'¿Qué comida compartida recuerdas con más gusto?' }
+    ],
+    profundas: [
+      { id:'cp1', tipo:'profunda', texto:'Si tuvieras que describir lo que sientes por mí en una palabra, ¿cuál y por qué?' },
+      { id:'cp2', tipo:'profunda', texto:'¿Qué es lo que más te hace sentir en paz conmigo?' },
+      { id:'cp3', tipo:'profunda', texto:'¿Qué te gustaría que nunca cambiara entre nosotros?' }
+    ],
+    sorpresa: [
+      { id:'cs1', tipo:'sorpresa', texto:'Elige: ¿un viaje juntos, una tarde libre, o una noche de película? ¿Por qué?' },
+      { id:'cs2', tipo:'sorpresa', texto:'Si pudieras pedirme un deseo ahora, ¿cuál sería?' },
+      { id:'cs3', tipo:'sorpresa', texto:'Completa: "Lo que más me gustaría hacer contigo este año es..."' }
+    ]
+  },
+  seriedad: {
+    intimas: [
+      { id:'si1', tipo:'intima', texto:'¿Qué es lo que más valoras de mí y por qué?' },
+      { id:'si2', tipo:'intima', texto:'¿Qué momento nuestro te hizo sentir más cerca de mí?' },
+      { id:'si3', tipo:'intima', texto:'¿Qué te gustaría que yo entendiera mejor de ti?' }
+    ],
+    realidad: [
+      { id:'sr1', tipo:'realidad', texto:'¿Qué cosa nuestra te gustaría que hiciéramos diferente?' },
+      { id:'sr2', tipo:'realidad', texto:'¿Qué rutina nuestra te ayuda y cuál te pesa?' },
+      { id:'sr3', tipo:'realidad', texto:'¿Qué pequeña cosa del día a día te haría feliz y no hemos hecho?' }
+    ],
+    profundas: [
+      { id:'sp1', tipo:'profunda', texto:'¿Qué miedo tendrías si esto que tenemos sigue creciendo?' },
+      { id:'sp2', tipo:'profunda', texto:'¿Qué es algo que nunca me has dicho y te gustaría decirme?' },
+      { id:'sp3', tipo:'profunda', texto:'¿Qué necesitas de mí para sentirte seguro/a en esto?' }
+    ],
+    sorpresa: [
+      { id:'ss1', tipo:'sorpresa', texto:'Si pudieras cambiar una sola cosa de nuestra historia, ¿cuál sería y por qué?' },
+      { id:'ss2', tipo:'sorpresa', texto:'¿Qué promesa te gustaría que nos hiciéramos?' },
+      { id:'ss3', tipo:'sorpresa', texto:'Completa: "Me gustaría que aprendiéramos juntos a..."' }
+    ]
+  },
+  intensidad: {
+    intimas: [
+      { id:'ii1', tipo:'intima', texto:'¿Qué es lo que más te asusta de lo que sientes por mí?' },
+      { id:'ii2', tipo:'intima', texto:'¿Qué parte de ti solo me muestras a mí y por qué?' },
+      { id:'ii3', tipo:'intima', texto:'¿Qué te haría sentir completamente visto/a por mí?' }
+    ],
+    realidad: [
+      { id:'ir1', tipo:'realidad', texto:'¿Qué es lo que más te cuesta de estar conmigo?' },
+      { id:'ir2', tipo:'realidad', texto:'¿Qué conversación pendiente tenemos que no hemos tenido?' },
+      { id:'ir3', tipo:'realidad', texto:'¿Qué necesitas que cambie para que esto funcione mejor?' }
+    ],
+    profundas: [
+      { id:'ip1', tipo:'profunda', texto:'¿Qué es lo que nunca le has dicho a nadie y te gustaría contarme?' },
+      { id:'ip2', tipo:'profunda', texto:'¿Qué versión de ti mismo/a temes que yo no acepte?' },
+      { id:'ip3', tipo:'profunda', texto:'Si esto terminara mañana, ¿qué te arrepentirías de no haberme dicho?' }
+    ],
+    sorpresa: [
+      { id:'is1', tipo:'sorpresa', texto:'¿Qué verdad incómoda te gustaría decirme y no te atreves?' },
+      { id:'is2', tipo:'sorpresa', texto:'Si pudieras pedirme algo que cambiara todo, ¿qué pedirías?' },
+      { id:'is3', tipo:'sorpresa', texto:'Completa: "Lo que nunca me atrevería a decirte es..."' }
+    ]
+  }
+};
+
+const PISTAS = {
+  confianza: { icon:'🟢', nombre:'Confianza', desc:'Preguntas ligeras y cotidianas. Para empezar sin presión.' },
+  seriedad: { icon:'🟡', nombre:'Seriedad', desc:'Preguntas con intención. Para pensar un poco.' },
+  intensidad: { icon:'🔴', nombre:'Intensidad', desc:'Preguntas profundas. De las que dejan pensando.' }
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generarPreguntas(nivel) {
+  const b = BANCO[nivel];
+  const fijas = [b.intimas[0], b.realidad[0], b.profundas[0], b.sorpresa[0]];
+  const extras = [];
+  Object.values(b).forEach(banco => banco.forEach(p => {
+    if (!fijas.some(f => f.id === p.id)) extras.push(p);
+  }));
+  const extra = shuffle(extras)[0];
+  return shuffle([...fijas, extra]);
+}
+
+let estado = {
+  nombre:'Yanara', nivel:'', preguntas:[], indice:0,
+  respuestas:{}, preguntasElla:[], tipo:'jugar'
+};
+
+const app = document.getElementById('app');
+
+// ===== NUEVA PANTALLA DE BIENVENIDA PARA YANARA =====
+function renderBienvenida() {
+  app.innerHTML = `
+    <div class="welcome-box">
+      <div class="welcome-heart">❤️</div>
+      <div class="welcome-title">¡Bienvenida,<br>Yanara!</div>
+      <p class="welcome-sub">
+        Prepárate para un juego hecho para ti.<br>
+        Sin prisa. Sin trampa. Solo tú y yo.
+      </p>
+    </div>
+    <button class="btn" id="btnSiguiente">Siguiente →</button>
+  `;
+  document.getElementById('btnSiguiente').onclick = () => renderInicio();
+}
+
+function renderInicio() {
+  app.innerHTML = `
+    <h1>¿Cuánto nos conocemos?</h1>
+    <p class="sub">Un juego para los dos. Sin prisa, sin trampa.</p>
+    <button class="btn" id="btnStart">Empezar a jugar</button>
+    <button class="btn secondary" id="btnVerRespuestas">Ver respuestas de él</button>
+  `;
+  document.getElementById('btnStart').onclick = () => renderNivel();
+  document.getElementById('btnVerRespuestas').onclick = () => renderPegarCodigo();
+}
+
+function renderNivel() {
+  app.innerHTML = `
+    <h1>Elige el nivel</h1>
+    <p class="sub">Tú controlas la intensidad.</p>
+    ${Object.keys(PISTAS).map(k => {
+      const p = PISTAS[k];
+      return `<button class="level-card" data-nivel="${k}">
+        <div class="level-title">${p.icon} ${p.nombre}</div>
+        <div class="level-desc">${p.desc}</div>
+      </button>`;
+    }).join('')}
+  `;
+  document.querySelectorAll('.level-card').forEach(btn => {
+    btn.onclick = () => {
+      estado.nivel = btn.dataset.nivel;
+      estado.preguntas = generarPreguntas(estado.nivel);
+      estado.indice = 0;
+      renderPregunta();
+    };
+  });
+}
+
+function renderPregunta() {
+  const p = estado.preguntas[estado.indice];
+  const total = estado.preguntas.length;
+  const pct = (estado.indice / total) * 100;
+  app.innerHTML = `
+    <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <span class="badge ${p.tipo}">${p.tipo}</span>
+    <div class="question">${p.texto}</div>
+    <textarea id="respuesta" placeholder="Escribe tu respuesta..."></textarea>
+    <button class="btn" id="btnNext">${estado.indice === total - 1 ? 'Terminar' : 'Siguiente'}</button>
+  `;
+  document.getElementById('btnNext').onclick = () => {
+    const val = document.getElementById('respuesta').value.trim();
+    if (!val) { alert('Escribe algo'); return; }
+    estado.respuestas[p.id] = val;
+    estado.indice++;
+    if (estado.indice < total) renderPregunta();
+    else renderPreguntasElla();
+  };
+}
+
+function renderPreguntasElla() {
+  app.innerHTML = `
+    <div class="progress"><div class="progress-bar" style="width:100%"></div></div>
+    <h1>Ahora te toca preguntar</h1>
+    <p class="sub">Escribe 3 preguntas para él. Él las responderá y te las devolverá.</p>
+    <div class="question">Pregunta 1</div>
+    <input type="text" id="pe1" placeholder="Tu primera pregunta..." maxlength="150">
+    <div class="question" style="margin-top:14px">Pregunta 2</div>
+    <input type="text" id="pe2" placeholder="Tu segunda pregunta..." maxlength="150">
+    <div class="question" style="margin-top:14px">Pregunta 3</div>
+    <input type="text" id="pe3" placeholder="Tu tercera pregunta..." maxlength="150">
+    <button class="btn" id="btnFinal">Generar código</button>
+  `;
+  document.getElementById('btnFinal').onclick = () => {
+    const p1 = document.getElementById('pe1').value.trim();
+    const p2 = document.getElementById('pe2').value.trim();
+    const p3 = document.getElementById('pe3').value.trim();
+    if (!p1 || !p2 || !p3) { alert('Escribe las 3 preguntas'); return; }
+    estado.preguntasElla = [p1, p2, p3];
+    renderFinal();
+  };
+}
+
+function renderFinal() {
+  const payload = {
+    tipo:'ella', nombre: estado.nombre, nivel:estado.nivel,
+    respuestas:estado.respuestas, preguntasElla:estado.preguntasElla,
+    fecha:new Date().toISOString()
+  };
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const waText = encodeURIComponent(`Juego de pareja 🎮\nCopia este código y pégamelo:\n\n${code}`);
+
+  app.innerHTML = `
+    <h1>Listo, ${estado.nombre}</h1>
+    <p class="sub">Comparte este código con él por WhatsApp.</p>
+    <div class="code-box" id="code">${code}</div>
+    <button class="btn whatsapp" id="btnWA">Compartir por WhatsApp</button>
+    <button class="btn secondary" id="btnCopy">Copiar código</button>
+    <button class="btn secondary" id="btnAgain">Jugar otra vez</button>
+    <p class="copy-msg hidden" id="copyMsg">✓ Copiado</p>
+  `;
+  document.getElementById('btnWA').onclick = () => window.open(`https://wa.me/?text=${waText}`, '_blank');
+  document.getElementById('btnCopy').onclick = () => {
+    navigator.clipboard.writeText(code).then(() => {
+      document.getElementById('copyMsg').classList.remove('hidden');
+    }).catch(() => {
+      const r = document.createRange(); r.selectNode(document.getElementById('code'));
+      window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+      document.execCommand('copy');
+      document.getElementById('copyMsg').classList.remove('hidden');
+    });
+  };
+  document.getElementById('btnAgain').onclick = () => {
+    estado = { nombre:'Yanara', nivel:'', preguntas:[], indice:0, respuestas:{}, preguntasElla:[], tipo:'jugar' };
+    renderBienvenida();
+  };
+}
+
+function renderPegarCodigo() {
+  app.innerHTML = `
+    <h1>Ver respuestas de él</h1>
+    <p class="sub">Pega aquí el código que él te mandó.</p>
+    <textarea id="inputCode" placeholder="Pega el código aquí..."></textarea>
+    <button class="btn" id="btnVer">Ver respuestas</button>
+    <button class="btn secondary" id="btnBack">Volver</button>
+    <div id="result"></div>
+  `;
+  document.getElementById('btnBack').onclick = () => renderInicio();
+  document.getElementById('btnVer').onclick = () => {
+    const code = document.getElementById('inputCode').value.trim();
+    try {
+      const json = decodeURIComponent(escape(atob(code)));
+      const data = JSON.parse(json);
+      if (data.tipo !== 'el') { alert('Ese código no es de él'); return; }
+      const r = data.respuestas || {};
+      let html = `<div class="meta">Él: <strong>${data.nombre || 'Él'}</strong> · ${Object.keys(r).length} respuestas</div>`;
+      Object.keys(r).forEach(q => {
+        html += `<div class="item"><div class="q">${q}</div><div class="a">${r[q]}</div></div>`;
+      });
+      if (data.mensaje) {
+        html += `<div class="item" style="border-left-color:#2ecc71;margin-top:14px"><div class="label" style="color:#8aab8a;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Mensaje</div><div class="a">${data.mensaje}</div></div>`;
+      }
+      document.getElementById('result').innerHTML = html;
+    } catch(e) { alert('Código inválido'); }
+  };
+}
+
+// Arranca en la pantalla de bienvenida de Yanara
+renderBienvenida();
+</script>
+</body>
+</html>
