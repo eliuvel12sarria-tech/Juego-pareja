@@ -51,6 +51,11 @@
   .pregunta-ella { border-left-color:#f39c12; }
   .pregunta-ella .label { color:#f39c12; }
   .copy-msg { text-align:center; color:#2ecc71; font-size:0.85rem; margin-top:8px; }
+
+  .q-list { max-height:300px; overflow-y:auto; margin-top:10px; border:1px solid rgba(46,204,113,0.15); border-radius:10px; padding:10px; }
+  .q-list label { display:block; font-size:0.85rem; padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer; }
+  .q-list input[type="checkbox"] { margin-right:8px; transform:scale(1.1); }
+  .tag { display:inline-block; font-size:0.65rem; padding:2px 6px; border-radius:6px; background:rgba(46,204,113,0.2); color:#2ecc71; margin-left:6px; text-transform:uppercase; }
 </style>
 </head>
 <body>
@@ -73,28 +78,106 @@ const MENSAJE_FINAL = "Gracias por jugar. Me encantó saber esto de ti. 💚";
 const PREGUNTAS = {};
 const BANCO_ADMIN = {
   confianza: {
-    intimas:[{id:'ci1',texto:'¿Qué plan nuestro repetirías siempre y por qué?'},{id:'ci2',texto:'¿Qué canción te recuerda a mí y por qué?'},{id:'ci3',texto:'¿Qué pequeño gesto mío te saca una sonrisa?'}],
-    realidad:[{id:'cr1',texto:'¿Qué costumbre nuestra te gusta más?'},{id:'cr2',texto:'¿Qué lugar al que fuimos juntos guardas con cariño?'},{id:'cr3',texto:'¿Qué comida compartida recuerdas con más gusto?'}],
-    profundas:[{id:'cp1',texto:'Si tuvieras que describir lo que sientes por mí en una palabra, ¿cuál y por qué?'},{id:'cp2',texto:'¿Qué es lo que más te hace sentir en paz conmigo?'},{id:'cp3',texto:'¿Qué te gustaría que nunca cambiara entre nosotros?'}],
-    sorpresa:[{id:'cs1',texto:'Elige: ¿un viaje juntos, una tarde libre, o una noche de película? ¿Por qué?'},{id:'cs2',texto:'Si pudieras pedirme un deseo ahora, ¿cuál sería?'},{id:'cs3',texto:'Completa: "Lo que más me gustaría hacer contigo este año es..."'}]
+    intimas:[{id:'ci1',texto:'¿Qué plan nuestro repetirías siempre y por qué?'},{id:'ci2',texto:'¿Qué canción te recuerda a mí y por qué?'},{id:'ci3',texto:'¿Qué pequeño gesto mío te saca una sonrisa?'},{id:'ci4',texto:'¿Qué es lo primero que te llamó la atención de mí?'},{id:'ci5',texto:'¿Cómo te imaginas nuestro primer encuentro?'}],
+    realidad:[{id:'cr1',texto:'¿Qué costumbre nuestra te gusta más?'},{id:'cr2',texto:'¿Qué lugar al que fuimos juntos guardas con cariño?'},{id:'cr3',texto:'¿Qué comida compartida recuerdas con más gusto?'},{id:'cr4',texto:'¿Qué es lo que más te gusta hacer cuando hablamos?'},{id:'cr5',texto:'¿Qué detalle mío te parece más lindo?'}],
+    profundas:[{id:'cp1',texto:'Si tuvieras que describir lo que sientes por mí en una palabra, ¿cuál y por qué?'},{id:'cp2',texto:'¿Qué es lo que más te hace sentir en paz conmigo?'},{id:'cp3',texto:'¿Qué te gustaría que nunca cambiara entre nosotros?'},{id:'cp4',texto:'¿Qué te hace sentir cerca de alguien aunque no lo hayas visto?'},{id:'cp5',texto:'¿Qué te gustaría saber de mí que aún no sabes?'}],
+    sorpresa:[{id:'cs1',texto:'Elige: ¿un viaje juntos, una tarde libre, o una noche de película? ¿Por qué?'},{id:'cs2',texto:'Si pudieras pedirme un deseo ahora, ¿cuál sería?'},{id:'cs3',texto:'Completa: "Lo que más me gustaría hacer contigo este año es..."'},{id:'cs4',texto:'Si pudieras elegir nuestro primer plan juntos, ¿cuál sería?'},{id:'cs5',texto:'¿Qué promesa te gustaría que nos hiciéramos?'}]
   },
   seriedad: {
-    intimas:[{id:'si1',texto:'¿Qué es lo que más valoras de mí y por qué?'},{id:'si2',texto:'¿Qué momento nuestro te hizo sentir más cerca de mí?'},{id:'si3',texto:'¿Qué te gustaría que yo entendiera mejor de ti?'}],
-    realidad:[{id:'sr1',texto:'¿Qué cosa nuestra te gustaría que hiciéramos diferente?'},{id:'sr2',texto:'¿Qué rutina nuestra te ayuda y cuál te pesa?'},{id:'sr3',texto:'¿Qué pequeña cosa del día a día te haría feliz y no hemos hecho?'}],
-    profundas:[{id:'sp1',texto:'¿Qué miedo tendrías si esto que tenemos sigue creciendo?'},{id:'sp2',texto:'¿Qué es algo que nunca me has dicho y te gustaría decirme?'},{id:'sp3',texto:'¿Qué necesitas de mí para sentirte seguro/a en esto?'}],
-    sorpresa:[{id:'ss1',texto:'Si pudieras cambiar una sola cosa de nuestra historia, ¿cuál sería y por qué?'},{id:'ss2',texto:'¿Qué promesa te gustaría que nos hiciéramos?'},{id:'ss3',texto:'Completa: "Me gustaría que aprendiéramos juntos a..."'}]
+    intimas:[{id:'si1',texto:'¿Qué es lo que más valoras de mí y por qué?'},{id:'si2',texto:'¿Qué momento nuestro te hizo sentir más cerca de mí?'},{id:'si3',texto:'¿Qué te gustaría que yo entendiera mejor de ti?'},{id:'si4',texto:'¿Qué es lo que más valoras de lo que has conocido de mí?'},{id:'si5',texto:'¿Qué necesitas de mí para sentirte seguro/a en esto?'}],
+    realidad:[{id:'sr1',texto:'¿Qué cosa nuestra te gustaría que hiciéramos diferente?'},{id:'sr2',texto:'¿Qué rutina nuestra te ayuda y cuál te pesa?'},{id:'sr3',texto:'¿Qué pequeña cosa del día a día te haría feliz y no hemos hecho?'},{id:'sr4',texto:'¿Qué te gustaría saber de mí que aún no sabes?'},{id:'sr5',texto:'¿Qué esperas de esto que está empezando?'}],
+    profundas:[{id:'sp1',texto:'¿Qué miedo tendrías si esto que tenemos sigue creciendo?'},{id:'sp2',texto:'¿Qué es algo que nunca me has dicho y te gustaría decirme?'},{id:'sp3',texto:'¿Qué necesitas de mí para sentirte seguro/a en esto?'},{id:'sp4',texto:'¿Qué es lo que más te asusta de lo que empiezas a sentir por mí?'},{id:'sp5',texto:'¿Qué es algo que nunca le has dicho a alguien y te gustaría decirme?'}],
+    sorpresa:[{id:'ss1',texto:'Si pudieras cambiar una sola cosa de nuestra historia, ¿cuál sería y por qué?'},{id:'ss2',texto:'¿Qué promesa te gustaría que nos hiciéramos?'},{id:'ss3',texto:'Completa: "Me gustaría que aprendiéramos juntos a..."'},{id:'ss4',texto:'Completa: "Lo que más me gustaría que pasara entre nosotros es..."'},{id:'ss5',texto:'Si pudieras pedirme algo que cambiara todo, ¿qué pedirías?'}]
   },
   intensidad: {
-    intimas:[{id:'ii1',texto:'¿Qué es lo que más te asusta de lo que sientes por mí?'},{id:'ii2',texto:'¿Qué parte de ti solo me muestras a mí y por qué?'},{id:'ii3',texto:'¿Qué te haría sentir completamente visto/a por mí?'}],
-    realidad:[{id:'ir1',texto:'¿Qué es lo que más te cuesta de estar conmigo?'},{id:'ir2',texto:'¿Qué conversación pendiente tenemos que no hemos tenido?'},{id:'ir3',texto:'¿Qué necesitas que cambie para que esto funcione mejor?'}],
-    profundas:[{id:'ip1',texto:'¿Qué es lo que nunca le has dicho a nadie y te gustaría contarme?'},{id:'ip2',texto:'¿Qué versión de ti mismo/a temes que yo no acepte?'},{id:'ip3',texto:'Si esto terminara mañana, ¿qué te arrepentirías de no haberme dicho?'}],
-    sorpresa:[{id:'is1',texto:'¿Qué verdad incómoda te gustaría decirme y no te atreves?'},{id:'is2',texto:'Si pudieras pedirme algo que cambiara todo, ¿qué pedirías?'},{id:'is3',texto:'Completa: "Lo que nunca me atrevería a decirte es..."'}]
+    intimas:[{id:'ii1',texto:'¿Qué es lo que más te asusta de lo que sientes por mí?'},{id:'ii2',texto:'¿Qué parte de ti solo me muestras a mí y por qué?'},{id:'ii3',texto:'¿Qué te haría sentir completamente visto/a por mí?'},{id:'ii4',texto:'¿Qué es lo que más te cuesta de estar conmigo?'},{id:'ii5',texto:'¿Qué versión de ti mismo/a temes que yo no acepte?'}],
+    realidad:[{id:'ir1',texto:'¿Qué es lo que más te cuesta de estar conmigo?'},{id:'ir2',texto:'¿Qué conversación pendiente tenemos que no hemos tenido?'},{id:'ir3',texto:'¿Qué necesitas que cambie para que esto funcione mejor?'},{id:'ir4',texto:'¿Qué verdad incómoda te gustaría decirme y no te atreves?'},{id:'ir5',texto:'Si esto terminara mañana, ¿qué te arrepentirías de no haberme dicho?'}],
+    profundas:[{id:'ip1',texto:'¿Qué es lo que nunca le has dicho a nadie y te gustaría contarme?'},{id:'ip2',texto:'¿Qué versión de ti mismo/a temes que yo no acepte?'},{id:'ip3',texto:'Si esto terminara mañana, ¿qué te arrepentirías de no haberme dicho?'},{id:'ip4',texto:'¿Qué es lo que más te asusta de lo que sientes por mí?'},{id:'ip5',texto:'¿Qué verdad incómoda te gustaría decirme y no te atreves?'}],
+    sorpresa:[{id:'is1',texto:'¿Qué verdad incómoda te gustaría decirme y no te atreves?'},{id:'is2',texto:'Si pudieras pedirme algo que cambiara todo, ¿qué pedirías?'},{id:'is3',texto:'Completa: "Lo que nunca me atrevería a decirte es..."'},{id:'is4',texto:'¿Qué parte de ti solo me muestras a mí y por qué?'},{id:'is5',texto:'¿Qué te haría sentir completamente visto/a por mí?'}]
+  },
+  pervertido: {
+    puerta: [
+      {id:'pu1',texto:'¿Qué es lo más atrevido que has pensado hacer conmigo?'},
+      {id:'pu2',texto:'¿Qué parte de mi cuerpo te llama más la atención sin haberme visto?'},
+      {id:'pu3',texto:'¿Cuál es tu mayor fantasía prohibida que te gustaría cumplir?'}
+    ],
+    sexuales: [
+      {id:'px1',texto:'¿Qué es lo primero que harías si estuvieras a solas conmigo en una habitación?'},
+      {id:'px2',texto:'¿Qué posición o práctica te gustaría probar conmigo?'},
+      {id:'px3',texto:'¿Te gusta dominar o que te dominen en la cama? ¿Por qué?'},
+      {id:'px4',texto:'¿Qué gemido o palabra te excita más escuchar?'},
+      {id:'px5',texto:'¿Qué parte de tu cuerpo quieres que yo bese primero?'},
+      {id:'px6',texto:'¿Alguna vez te has tocado pensando en mí? Cuéntame.'},
+      {id:'px7',texto:'¿Qué prenda te gustaría que me quitara delante de ti?'},
+      {id:'px8',texto:'¿Qué tan salvaje te gusta ser cuando estás excitado/a?'},
+      {id:'px9',texto:'¿Qué juego de rol te gustaría hacer conmigo?'},
+      {id:'px10',texto:'¿Qué es lo más sucio que has deseado hacer y nunca has confesado?'}
+    ]
   }
 };
 
 Object.values(BANCO_ADMIN).forEach(nivel => {
   Object.values(nivel).forEach(arr => arr.forEach(p => { PREGUNTAS[p.id] = p; }));
 });
+
+// 50 preguntas variadas para ti
+const PREGUNTAS_ADMIN_50 = [
+  // Amor
+  "¿Qué es lo que más te enamora de mí?",
+  "¿Qué pequeño gesto mío te hace sentir amada?",
+  "¿Cómo describirías lo que sientes por mí en este momento?",
+  "¿Qué momento de nosotros guardas como el más especial?",
+  "¿Qué te gustaría que hiciéramos juntos este año?",
+  "¿Qué palabra te sale al pensar en nosotros?",
+  "¿Qué es lo que más te ilusiona de nuestra relación?",
+  "¿Qué detalle mío nunca olvidarás?",
+  "¿Cómo te gustaría celebrar nuestro primer mes?",
+  "¿Qué es lo que más te hace sentir segura conmigo?",
+  // Vida
+  "¿Cómo imaginas tu vida dentro de 5 años?",
+  "¿Qué es lo que más te gustaría lograr este año?",
+  "¿Qué es lo que más te preocupa ahora mismo?",
+  "¿Qué te gustaría cambiar de tu vida y no has hecho?",
+  "¿Qué es lo que más disfrutas de tu día a día?",
+  "¿Qué sueño te gustaría cumplir antes de los 40?",
+  "¿Qué es lo que más valoras en una pareja?",
+  "¿Qué es lo que más te hace reír en la vida?",
+  "¿Qué es lo que más te cuesta perdonar?",
+  "¿Qué es lo que más te hace sentir orgullosa de ti?",
+  // Mente
+  "¿Qué piensas cuando no puedes dormir?",
+  "¿Qué es lo que más te intriga de mí?",
+  "¿Qué pensamiento te da paz?",
+  "¿Qué es lo que más te gustaría entender de ti?",
+  "¿Qué es lo que más te cuesta decir en voz alta?",
+  "¿Qué es lo que más te hace dudar de algo?",
+  "¿Qué es lo que más te motiva a seguir adelante?",
+  "¿Qué es lo que más te gustaría aprender?",
+  "¿Qué es lo que más te sorprende de la vida?",
+  "¿Qué es lo que más te hace sentir viva?",
+  // Íntimas
+  "¿Qué parte de tu cuerpo te da más seguridad?",
+  "¿Qué es lo que más te gusta que te digan al oído?",
+  "¿Qué es lo que más te excita de una persona?",
+  "¿Qué es lo que más te gustaría probar conmigo?",
+  "¿Qué es lo que más te da pudor contar?",
+  "¿Qué es lo que más te gusta de la intimidad?",
+  "¿Qué es lo que más te hace sentir deseada?",
+  "¿Qué es lo que más te gustaría que yo supiera de ti?",
+  "¿Qué es lo que más te gusta que te hagan?",
+  "¿Qué es lo que más te gustaría que te susurrara?",
+  // Serias
+  "¿Qué es lo que más te asusta de esto?",
+  "¿Qué es lo que más te haría terminar una relación?",
+  "¿Qué es lo que más necesitas para confiar?",
+  "¿Qué es lo que más te haría feliz en una pareja?",
+  "¿Qué es lo que más te cuesta perdonar?",
+  "¿Qué es lo que más valoras en una persona?",
+  "¿Qué es lo que más te gustaría que yo cambiara?",
+  "¿Qué es lo que más te hace sentir insegura?",
+  "¿Qué es lo que más te gustaría que yo entendiera?",
+  "¿Qué es lo que más te haría sentir amada?"
+];
 
 document.getElementById('btnDecode').onclick = () => {
   const code = document.getElementById('inputCode').value.trim();
