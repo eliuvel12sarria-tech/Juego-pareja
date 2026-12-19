@@ -192,7 +192,6 @@ document.getElementById('btnDecode').onclick = () => {
     renderElla(data, res);
   } catch(e) { err.classList.remove('hidden'); }
 };
-
 function renderElla(data, container) {
   const r = data.respuestas || {};
   let html = `
@@ -214,6 +213,29 @@ function renderElla(data, container) {
     html += `</div>`;
   }
 
+  // BLOQUE DE LAS 50 PREGUNTAS + AGREGAR PROPIAS
+  html += `
+    <div class="panel">
+      <h2 style="font-size:1.05rem;margin-bottom:8px">Preguntas para hacerle tú (elige varias)</h2>
+      <p class="sub" style="margin-bottom:8px">Marca las que quieras enviarle en tu código. Se suman a tus respuestas.</p>
+      <div class="q-list" id="qList">
+        ${PREGUNTAS_ADMIN_50.map((q, i) => `
+          <label>
+            <input type="checkbox" class="chkQ" value="${q.replace(/"/g, '&quot;')}">
+            ${q}
+          </label>
+        `).join('')}
+      </div>
+      <div style="margin-top:12px">
+        <input type="text" id="customQ" placeholder="Escribe tu propia pregunta..." maxlength="150" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(46,204,113,0.3);background:rgba(0,0,0,0.4);color:#e8f5e8;font-family:inherit;">
+        <button class="btn secondary" id="btnAddQ">+ Añadir pregunta propia</button>
+        <div id="customList" style="margin-top:8px"></div>
+      </div>
+      <p class="copy-msg hidden" id="qSaved">✓ Preguntas añadidas</p>
+    </div>
+  `;
+
+  // Respuestas a sus 3 preguntas
   html += `
     <div class="panel">
       <h2 style="font-size:1.05rem;margin-bottom:12px">Responde sus 3 preguntas</h2>
@@ -225,17 +247,38 @@ function renderElla(data, container) {
     </div>
     <div id="miCodigo"></div>
   `;
+
   container.innerHTML = html;
+
+  // Lógica para agregar preguntas propias
+  const customPreguntas = [];
+  const customList = document.getElementById('customList');
+  document.getElementById('btnAddQ').onclick = () => {
+    const inp = document.getElementById('customQ');
+    const val = inp.value.trim();
+    if (!val) { alert('Escribe una pregunta'); return; }
+    customPreguntas.push(val);
+    customList.innerHTML += `<div class="item" style="padding:8px 12px;margin-bottom:6px">${val}</div>`;
+    inp.value = '';
+  };
 
   document.getElementById('btnGenerar').onclick = () => {
     const respuestas = {};
     (data.preguntasElla||[]).forEach((q,i) => {
       const val = document.getElementById('resp'+i).value.trim();
-      if (!val) { alert('Responde todas las preguntas'); return; }
+      if (!val) { alert('Responde todas las preguntas de ella'); return; }
       respuestas[q] = val;
     });
+
+    // Preguntas seleccionadas de las 50 + propias
+    const seleccionadas = [];
+    document.querySelectorAll('.chkQ:checked').forEach(c => seleccionadas.push(c.value));
+    const extras = [...seleccionadas, ...customPreguntas];
+
     const payload = {
-      tipo:'el', nombre:'Él', respuestas, fecha:new Date().toISOString(), mensaje: MENSAJE_FINAL
+      tipo:'el', nombre:'Él', respuestas,
+      preguntasExtra: extras,
+      fecha:new Date().toISOString(), mensaje: MENSAJE_FINAL
     };
     const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     const waText = encodeURIComponent(`Mis respuestas 💚\nCopia este código y pégalo en tu enlace:\n\n${code}`);
@@ -262,6 +305,3 @@ function renderElla(data, container) {
     };
   };
 }
-</script>
-</body>
-</html>
